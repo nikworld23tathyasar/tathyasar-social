@@ -1,9 +1,10 @@
-"""Publishes approved posts to Instagram when their time comes (official Instagram API with Instagram Login).
+"""Publishes approved posts to Instagram when their time comes (official Instagram API with Unified Login).
 Folders: posts/YYYY-MM-DD-HHMM or posts/YYYY-MM-DD (= 19:00), India time, with caption.txt and reel.mp4 or 1.jpg, 2.jpg ...
 Only a folder that has a file named "approved" is posted. A post more than 10 hours late is skipped, never sent late.
 Settings: IG_TOKEN (secret), MEDIA_BASE (public address of this folder). Test without posting: python3 post.py --check"""
 import os,sys,re,json,time,datetime as D,requests
-ROOT=os.path.dirname(os.path.abspath(__file__));API=os.environ.get('IG_API','https://graph.instagram.com').rstrip('/')
+USER=os.environ.get('IG_USER','tathyasar')
+ROOT=os.path.dirname(os.path.abspath(__file__));API=os.environ.get('IG_API','https://graph.facebook.com/v27.0').rstrip('/')
 IST=D.timezone(D.timedelta(hours=5,minutes=30));LATE=10;LOG=f'{ROOT}/posted.json';WAIT=float(os.environ.get('IG_WAIT','10'))
 class Stop(Exception): pass
 def call(method,path,**p):
@@ -36,7 +37,7 @@ def publish(uid,n,cap,media):
     base=os.environ['MEDIA_BASE'].rstrip('/');urls=[f'{base}/posts/{n}/{m}' for m in media]
     for u in urls:
         if requests.head(u,timeout=60,allow_redirects=True).status_code!=200: raise Stop(f'{n}: file is not public yet: {u}')
-    if media[0]=='reel.mp4': c=call('POST',f'{uid}/media',media_type='REELS',video_url=urls[0],caption=cap,share_to_feed='true',thumb_offset='500')['id']
+    if media[0]=='reel.mp4': c=call('POST',f'{uid}/media',media_type='REELS',video_url=urls[0],caption=cap,share_to_feed='true',thumb_offset='500',is_ai_generated='true')['id']
     elif len(urls)==1: c=call('POST',f'{uid}/media',image_url=urls[0],caption=cap)['id']
     else:
         kids=[call('POST',f'{uid}/media',image_url=u,is_carousel_item='true')['id'] for u in urls]
@@ -45,7 +46,10 @@ def publish(uid,n,cap,media):
     ready(c);return call('POST',f'{uid}/media_publish',creation_id=c)['id']
 def main():
     check='--check' in sys.argv;now=D.datetime.now(IST);log=json.load(open(LOG,encoding='utf8')) if os.path.exists(LOG) else {};bad=0
-    me=call('GET','me',fields='user_id,username');uid=me['user_id'];print('Connected to @'+me['username'])
+    acc=call('GET','me/assigned_instagram_accounts',fields='id,username').get('data',[])
+    uid=next((a['id'] for a in acc if a.get('username')==USER),None)
+    if not uid: raise Stop(f"the key does not cover @{USER}, only: {', '.join(a.get('username','?') for a in acc) or 'no account'}")
+    print('Connected to @'+USER)
     for n in sorted(os.listdir(f'{ROOT}/posts')):
         t=when(n)
         if not t or n in log: continue

@@ -89,7 +89,7 @@ def video(folder,p,vd):
         fr=round(len(a)/R*FPS);a=np.resize(np.concatenate([a,np.zeros(R,'float32')]),fr*R//FPS);aud.append(a);seg.append((np.asarray(im),fr))
     T=sum(f for _,f in seg);wav=f'{vd}/all.wav';sf.write(wav,np.concatenate(aud),R)
     if T/FPS>75: print('WARNING: longer than 75 seconds')
-    ff=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',wav,'-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-af','loudnorm=I=-15:TP=-1.5','-ar','48000','-c:v','libx264','-preset','veryfast','-crf','19','-g','60','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','160k','-movflags','+faststart',f'{folder}/reel.mp4'],stdin=subprocess.PIPE)
+    ff=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',wav,'-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-af','loudnorm=I=-15:TP=-1.5','-ar','48000','-c:v','libx264','-preset','veryfast','-crf','19','-g','60','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','128k','-movflags','+faststart',f'{folder}/reel.mp4'],stdin=subprocess.PIPE)
     done=0
     for k,(im,fr) in enumerate(seg):
         for i in range(fr):
