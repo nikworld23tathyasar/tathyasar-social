@@ -1,0 +1,61 @@
+{
+ "kind": "video",
+ "tag": "करंट अफेयर्स",
+ "hook": "दिसंबर 2026 के\n*7 जरूरी तथ्य*\nएक मिनट में",
+ "sub": "सातवां सीधे मध्यप्रदेश से है",
+ "facts": [
+  {
+   "big": "भारत और EU",
+   "text": "*16 दिसंबर 2026* को मुक्त व्यापार समझौते पर हस्ताक्षर हुए।",
+   "source": "PIB",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2350894",
+   "topic": "समझौता"
+  },
+  {
+   "big": "127वां स्थान",
+   "text": "मानव विकास रिपोर्ट 2026 में भारत *193 देशों* में 127वें स्थान पर है।",
+   "source": "UNDP, PIB",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2344817",
+   "topic": "रैंकिंग"
+  },
+  {
+   "big": "अंकुर HTT-40",
+   "text": "*एचएएल* का बनाया स्वदेशी प्रशिक्षण विमान वायुसेना में शामिल हुआ।",
+   "source": "PIB",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353100",
+   "topic": "रक्षा"
+  },
+  {
+   "big": "आईएनएस अमिनी",
+   "text": "*विशाखापत्तनम* में नौसेना में शामिल हुआ।",
+   "source": "PIB",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2351841",
+   "topic": "रक्षा"
+  },
+  {
+   "big": "21 दिसंबर",
+   "text": "अब हर वर्ष *सिद्ध दिवस* मनाया जाएगा।",
+   "source": "PIB",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2351584",
+   "topic": "महत्वपूर्ण दिवस"
+  },
+  {
+   "big": "8वें खेलो इंडिया यूथ गेम्स",
+   "text": "*हैदराबाद* में हुए। महाराष्ट्र लगातार *चौथी बार* पहले स्थान पर रहा।",
+   "source": "PIB",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353451",
+   "topic": "खेल"
+  },
+  {
+   "big": "66 चीते",
+   "text": "कूनो में *4 शावक* जन्मे और भारत में चीतों की संख्या *66* हो गई।",
+   "source": "PIB",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2345500",
+   "topic": "मध्यप्रदेश"
+  }
+ ],
+ "end": {
+  "question": "मानव विकास रिपोर्ट कौन सी संस्था जारी करती है?"
+ },
+ "caption": "दिसंबर 2026 के 7 जरूरी तथ्य, एक मिनट में। कितने पहले से पता थे?"
+}

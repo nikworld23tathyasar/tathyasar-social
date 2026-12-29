@@ -1,0 +1,30 @@
+name: Post to Instagram
+on:
+  schedule:            # UTC. 8 AM and 7 PM India time, with a second try 30 minutes later
+    - cron: '33 2 * * *'
+    - cron: '3 3 * * *'
+    - cron: '33 13 * * *'
+    - cron: '3 14 * * *'
+  workflow_dispatch:
+    inputs:
+      check: {description: 'Only check, do not post', type: boolean, default: true}
+permissions: {contents: write}
+concurrency: {group: instagram, cancel-in-progress: false}
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet requests
+      - run: python3 post.py ${{ inputs.check && '--check' || '' }}
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          MEDIA_BASE: ${{ vars.MEDIA_BASE }}
+      - if: always()
+        run: |
+          [ -f posted.json ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add posted.json
+          git diff --cached --quiet || { git commit -m "Record posts" && git pull --rebase && git push; }
