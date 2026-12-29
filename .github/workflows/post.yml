@@ -20,7 +20,7 @@ jobs:
       - run: python3 post.py ${{ inputs.check && '--check' || '' }}
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
-          MEDIA_BASE: ${{ vars.MEDIA_BASE }}
+          MEDIA_BASE: https://cdn.jsdelivr.net/gh/${{ github.repository }}@${{ github.sha }}
       - if: always()
         run: |
           [ -f posted.json ] || exit 0
