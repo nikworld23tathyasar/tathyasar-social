@@ -53,7 +53,13 @@ def main():
         if not check and (t>now or not ok): continue
         try:
             cap,media=read(n)
-            if check: print(n,'|',len(media),'file(s) |','approved' if ok else 'NOT approved');continue
+            if check:
+                for m in media:
+                    r=requests.head(f"{os.environ['MEDIA_BASE'].rstrip('/')}/posts/{n}/{m}",timeout=60,allow_redirects=True)
+                    if r.status_code!=200: raise Stop(f'{n}: {m} is not public, HTTP {r.status_code}')
+                    print('  ',m,r.headers.get('content-type'))
+                print(n,'|',len(media),'file(s) |','approved' if ok else 'NOT approved')
+                continue
             if now-t>D.timedelta(hours=LATE): print(n,'missed its time, skipped');log[n]={'skipped':'too late'};continue
             old=next((m for m in call('GET',f'{uid}/media',fields='caption,permalink',limit=20).get('data',[]) if (m.get('caption')or'').strip()==cap),None)
             if old: log[n]={'link':old.get('permalink'),'note':'was already on Instagram'};print(n,'is already on Instagram');continue
