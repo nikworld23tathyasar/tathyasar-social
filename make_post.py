@@ -104,7 +104,7 @@ def video(folder,p,vd):
     ff.stdin.close();assert ff.wait()==0;print('made reel.mp4,',round(T/FPS,1),'seconds')
 def caption(p):
     src=sorted({f['source'] for f in p['facts']})
-    c=[p['caption'].strip(),'\n'.join(f"{i}. {f['text'].replace('*','')}" for i,f in enumerate(p['facts'],1)),'सवाल: '+p['end']['question'].replace('*','')+' जवाब कमेंट में लिखिए।','स्रोत: '+'; '.join(src)]
+    c=[p['caption'].strip(),'\n'.join(f"{i}. {f.get('line') or (f['big']+': ' if p['kind']=='video' else '')+f['text']}".replace('*','') for i,f in enumerate(p['facts'],1)),'सवाल: '+p['end']['question'].replace('*','')+' जवाब कमेंट में लिखिए।','स्रोत: '+'; '.join(src)]
     if p['kind']=='video': c.append('इस वीडियो की आवाज AI से बनी है।')
     c.append(p.get('hashtags','#MPPSC #MPPSC2027 #CurrentAffairs #CurrentAffairsHindi #MPPSCPrelims'))
     s='\n\n'.join(c);assert len(s)<=2200,'Caption is over 2,200 characters';return s
