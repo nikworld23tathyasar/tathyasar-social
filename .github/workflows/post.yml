@@ -1,8 +1,10 @@
 name: Post to Instagram
 on:
-  schedule:            # UTC. 8 AM and 7 PM India time, with a second try 30 minutes later
+  schedule:            # UTC. GitHub often starts late, so the first run begins early and waits for 8 AM or 7 PM India time
+    - cron: '47 1 * * *'
     - cron: '33 2 * * *'
     - cron: '3 3 * * *'
+    - cron: '47 12 * * *'
     - cron: '33 13 * * *'
     - cron: '3 14 * * *'
   workflow_dispatch:
@@ -13,8 +15,15 @@ concurrency: {group: instagram, cancel-in-progress: false}
 jobs:
   post:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 90
     steps:
+      - if: github.event_name == 'schedule'
+        run: |
+          now=$(date -u +%s)
+          for t in 02:30:20 13:30:20; do
+            w=$(( $(date -u -d "today $t" +%s) - now ))
+            if [ $w -gt 0 ] && [ $w -le 3600 ]; then echo "Waiting $w seconds"; sleep $w; fi
+          done
       - uses: actions/checkout@v4
       - run: pip install --quiet requests
       - run: python3 post.py ${{ inputs.check && '--check' || '' }}
