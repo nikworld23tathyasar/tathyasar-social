@@ -1,0 +1,37 @@
+name: Post to Instagram (bhakti.bodh)
+on:
+  push: {branches: [bhakti-bodh]}   # check only, never posts
+  schedule:            # UTC. Starts early and waits for 7 AM India time; runs only once this file is on main
+    - cron: '47 0 * * *'
+    - cron: '33 1 * * *'
+    - cron: '3 2 * * *'
+  workflow_dispatch:
+    inputs:
+      check: {description: 'Only check, do not post', type: boolean, default: true}
+permissions: {contents: write}
+concurrency: {group: instagram-bhakti-bodh, cancel-in-progress: false}
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - if: github.event_name == 'schedule'
+        run: |
+          w=$(( $(date -u -d "today 01:30:20" +%s) - $(date -u +%s) ))
+          if [ $w -gt 0 ] && [ $w -le 3600 ]; then echo "Waiting $w seconds"; sleep $w; fi
+      - uses: actions/checkout@v4
+      - run: pip install --quiet requests
+      - run: python3 post.py ${{ (github.event_name == 'push' || inputs.check) && '--check' || '' }}
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER: bhakti.bodh
+          IG_DIR: bhakti-bodh/posts
+          IG_LOG: bhakti-bodh/posted.json
+          MEDIA_BASE: https://cdn.jsdelivr.net/gh/${{ github.repository }}@${{ github.sha }}
+      - if: always() && github.event_name != 'push'
+        run: |
+          [ -f bhakti-bodh/posted.json ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bhakti-bodh/posted.json
+          git diff --cached --quiet || { git commit -m "Record bhakti.bodh posts" && git pull --rebase && git push; }
