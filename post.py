@@ -5,7 +5,7 @@ Settings: IG_TOKEN (secret), MEDIA_BASE (public address of this folder). Test wi
 import os,sys,re,json,time,datetime as D,requests
 USER=os.environ.get('IG_USER','tathyasar')
 ROOT=os.path.dirname(os.path.abspath(__file__));API=os.environ.get('IG_API','https://graph.facebook.com/v27.0').rstrip('/')
-IST=D.timezone(D.timedelta(hours=5,minutes=30));LATE=10;DIR=os.environ.get('IG_DIR','posts');LOG=f"{ROOT}/{os.environ.get('IG_LOG','posted.json')}";WAIT=float(os.environ.get('IG_WAIT','10'))
+IST=D.timezone(D.timedelta(hours=5,minutes=30));LATE=10;LOG=f'{ROOT}/posted.json';WAIT=float(os.environ.get('IG_WAIT','10'))
 class Stop(Exception): pass
 def call(method,path,**p):
     p['access_token']=os.environ['IG_TOKEN']
@@ -19,7 +19,7 @@ def when(n):
     m=re.fullmatch(r'(\d{4}-\d\d-\d\d)(?:-(\d{4}))?',n)
     return D.datetime.strptime(m[1]+(m[2] or '1900'),'%Y-%m-%d%H%M').replace(tzinfo=IST) if m else None
 def read(n):
-    f=f'{ROOT}/{DIR}/{n}';names=os.listdir(f)
+    f=f'{ROOT}/posts/{n}';names=os.listdir(f)
     if 'caption.txt' not in names: raise Stop(f'{n}: caption.txt is missing')
     cap=open(f'{f}/caption.txt',encoding='utf8').read().strip()
     if len(cap)>2200 or len(re.findall(r'#\w',cap))>30: raise Stop(f'{n}: caption is over 2,200 characters or 30 hashtags')
@@ -34,7 +34,7 @@ def ready(cid):
         time.sleep(WAIT)
     raise Stop('Instagram did not finish reading the file')
 def publish(uid,n,cap,media):
-    base=os.environ['MEDIA_BASE'].rstrip('/');urls=[f'{base}/{DIR}/{n}/{m}' for m in media]
+    base=os.environ['MEDIA_BASE'].rstrip('/');urls=[f'{base}/posts/{n}/{m}' for m in media]
     for u in urls:
         if requests.head(u,timeout=60,allow_redirects=True).status_code!=200: raise Stop(f'{n}: file is not public yet: {u}')
     if media[0]=='reel.mp4': c=call('POST',f'{uid}/media',media_type='REELS',video_url=urls[0],caption=cap,share_to_feed='true',thumb_offset='500',is_ai_generated='true')['id']
@@ -50,16 +50,16 @@ def main():
     uid=next((a['id'] for a in acc if a.get('username')==USER),None)
     if not uid: raise Stop(f"the key does not cover @{USER}, only: {', '.join(a.get('username','?') for a in acc) or 'no account'}")
     print('Connected to @'+USER)
-    for n in sorted(os.listdir(f'{ROOT}/{DIR}')):
+    for n in sorted(os.listdir(f'{ROOT}/posts')):
         t=when(n)
         if not t or n in log: continue
-        ok=os.path.exists(f'{ROOT}/{DIR}/{n}/approved')
+        ok=os.path.exists(f'{ROOT}/posts/{n}/approved')
         if not check and (t>now or not ok): continue
         try:
             cap,media=read(n)
             if check:
                 for m in media:
-                    r=requests.head(f"{os.environ['MEDIA_BASE'].rstrip('/')}/{DIR}/{n}/{m}",timeout=60,allow_redirects=True)
+                    r=requests.head(f"{os.environ['MEDIA_BASE'].rstrip('/')}/posts/{n}/{m}",timeout=60,allow_redirects=True)
                     if r.status_code!=200: raise Stop(f'{n}: {m} is not public, HTTP {r.status_code}')
                     print('  ',m,r.headers.get('content-type'))
                 print(n,'|',len(media),'file(s) |','approved' if ok else 'NOT approved')

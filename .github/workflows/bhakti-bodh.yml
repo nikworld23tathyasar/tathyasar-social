@@ -21,13 +21,11 @@ jobs:
           if [ $w -gt 0 ] && [ $w -le 3600 ]; then echo "Waiting $w seconds"; sleep $w; fi
       - uses: actions/checkout@v4
       - run: pip install --quiet requests
-      - run: python3 post.py ${{ (github.event_name == 'push' || inputs.check) && '--check' || '' }}
+      - run: python3 bhakti-bodh/post.py ${{ (github.event_name == 'push' || inputs.check) && '--check' || '' }}
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER: bhakti.bodh
-          IG_DIR: bhakti-bodh/posts
-          IG_LOG: bhakti-bodh/posted.json
-          MEDIA_BASE: https://cdn.jsdelivr.net/gh/${{ github.repository }}@${{ github.sha }}
+          MEDIA_BASE: https://cdn.jsdelivr.net/gh/${{ github.repository }}@${{ github.sha }}/bhakti-bodh
       - if: always() && github.event_name != 'push'
         run: |
           [ -f bhakti-bodh/posted.json ] || exit 0
